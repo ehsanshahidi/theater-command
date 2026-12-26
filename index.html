@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Theater Command</title>
+    <script type="module" crossorigin src="./assets/index-BL8MsjHt.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BzAjOviV.css">
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <div id="hud" hidden>
+      <div id="topBar">
+        <span id="factionName"></span>
+        <span id="money"></span>
+        <span id="power"></span>
+        <span id="clock"></span>
+        <div id="volumeControl">
+          <button id="muteButton" aria-label="Mute" title="Mute"></button>
+          <span class="volumeLabel">Effects</span>
+          <input type="range" id="volumeSlider" min="0" max="100" step="1" aria-label="Effects volume" title="Effects volume: units, weapons and the battlefield" />
+          <span class="volumeLabel">Music</span>
+          <input type="range" id="musicSlider" min="0" max="100" step="1" aria-label="Music volume" title="Music volume" />
+        </div>
+      </div>
+      <div id="hint"></div>
+      <div id="messages"></div>
+      <canvas id="minimap" width="220" height="220"></canvas>
+      <div id="sidebar">
+        <div id="drawer">
+          <div id="objectivesPanel" class="panel" hidden></div>
+          <div id="selectionPanel" class="panel" hidden></div>
+          <div id="buildPanel" class="panel" hidden></div>
+        </div>
+        <div id="rail"></div>
+      </div>
+      <div id="bareNote">Press V to show the interface</div>
+      <div id="objectiveMarkers"></div>
+      <div id="pictureNote" class="siteMarker" hidden><span class="siteArrow">▼</span><span id="pictureText"></span></div>
+      <div id="selectionBox"></div>
+      <div id="flash"></div>
+      <div id="netStatus" hidden></div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="dialog">
+        <h1>Theater Command</h1>
+        <p class="muted">Extract oil, build your base, and command land and air forces against rival powers. Plays best on a desktop with a mouse and keyboard.</p>
+        <div class="options eraChoice" id="eraChoice"><label>Year of battle <select id="era"></select></label></div>
+        <div id="factionCards"></div>
+        <div class="players">
+          <span class="playersHeading">Player</span><span class="playersHeading">Army</span><span class="playersHeading">Team</span><span class="playersHeading">Start</span><span class="playersHeading">Difficulty</span>
+          <span class="playerName">You</span><span id="yourArmy" class="yourArmy"></span><select id="team0" aria-label="Your team"></select><select id="start0" aria-label="Your start position"></select><span></span>
+          <span class="playerName">Opponent 1</span><select id="opponent1" aria-label="Opponent 1 army"></select><select id="team1" aria-label="Opponent 1 team"></select><select id="start1" aria-label="Opponent 1 start position"></select><select id="difficulty1" aria-label="Opponent 1 difficulty"></select>
+          <span class="playerName">Opponent 2</span><select id="opponent2" aria-label="Opponent 2 army"></select><select id="team2" aria-label="Opponent 2 team"></select><select id="start2" aria-label="Opponent 2 start position"></select><select id="difficulty2" aria-label="Opponent 2 difficulty"></select>
+          <span class="playerName">Opponent 3</span><select id="opponent3" aria-label="Opponent 3 army"></select><select id="team3" aria-label="Opponent 3 team"></select><select id="start3" aria-label="Opponent 3 start position"></select><select id="difficulty3" aria-label="Opponent 3 difficulty"></select>
+          <span class="playerName">Opponent 4</span><select id="opponent4" aria-label="Opponent 4 army"></select><select id="team4" aria-label="Opponent 4 team"></select><select id="start4" aria-label="Opponent 4 start position"></select><select id="difficulty4" aria-label="Opponent 4 difficulty"></select>
+          <span class="playerName">Opponent 5</span><select id="opponent5" aria-label="Opponent 5 army"></select><select id="team5" aria-label="Opponent 5 team"></select><select id="start5" aria-label="Opponent 5 start position"></select><select id="difficulty5" aria-label="Opponent 5 difficulty"></select>
+        </div>
+        <div class="options">
+          <label>Terrain <select id="terrain"></select></label>
+          <label>Light <select id="light"></select></label>
+          <label>Map <select id="layout"></select></label>
+          <label>Starting credits
+            <select id="credits">
+              <option value="6000" selected>$6,000</option>
+              <option value="12000">$12,000</option>
+              <option value="25000">$25,000</option>
+              <option value="50000">$50,000</option>
+            </select>
+          </label>
+          <label title="The most superweapons each player may have. 0 bans them; leave it blank for no limit.">Superweapon limit <input type="text" id="superweaponLimit" inputmode="numeric" maxlength="2" size="8" placeholder="No limit" /></label>
+          <label>Graphics <select id="menuGraphics"></select></label>
+          <label title="Softens the top and bottom of the view">Focus blur <input type="checkbox" id="menuFocusBlur" /></label>
+          <label title="Shakes the view when a heavy strike lands">Camera shake <input type="checkbox" id="menuCameraShake" /></label>
+          <label class="volumeRow">Music <input type="range" id="menuMusicSlider" min="0" max="100" step="1" aria-label="Music volume" /></label>
+        </div>
+        <p id="setupError" class="setupError" hidden></p>
+        <div class="menuActions">
+          <button id="startButton" class="primary">Start skirmish</button>
+          <button id="campaignButton">Campaign</button>
+          <button id="loadButton">Load game</button>
+        </div>
+        <div class="multiplayer">
+          <span class="playersHeading">Multiplayer</span>
+          <div class="multiplayerRow">
+            <button id="hostButton">Host a game</button>
+            <span class="muted">or</span>
+            <input type="text" id="roomCode" placeholder="Room code" maxlength="12" aria-label="Room code" />
+            <button id="joinButton">Join</button>
+          </div>
+          <p class="muted">Play friends from their own browsers, with AI in any spare seats. You bring the army selected above and can change it in the lobby.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="armyBuilder" class="overlay" hidden></div>
+
+    <div id="lobby" class="overlay" hidden></div>
+
+    <div id="campaign" class="overlay" hidden></div>
+
+    <div id="pauseMenu" class="overlay" hidden>
+      <div class="dialog small">
+        <h1 id="pauseTitle">Paused</h1>
+        <p id="pauseDetail" class="muted"></p>
+        <p id="pauseNote" class="muted" hidden>The match keeps running for everyone while this menu is open.</p>
+        <div class="menuButtons">
+          <button id="resumeButton" class="primary">Resume</button>
+          <button id="saveButton">Save game</button>
+          <button id="helpButton">Controls</button>
+          <button id="pauseRestartButton">Restart match</button>
+          <button id="pauseMenuButton">Main menu</button>
+          <button id="soundButton">Sound: on</button>
+          <label class="volumeRow">Graphics <select id="pauseGraphics"></select></label>
+          <label class="volumeRow" title="Softens the top and bottom of the view">Focus blur <input type="checkbox" id="pauseFocusBlur" /></label>
+          <label class="volumeRow" title="Shakes the view when a heavy strike lands">Camera shake <input type="checkbox" id="pauseCameraShake" /></label>
+          <label class="volumeRow">Effects <input type="range" id="pauseVolumeSlider" min="0" max="100" step="1" aria-label="Effects volume" /></label>
+          <label class="volumeRow">Music <input type="range" id="pauseMusicSlider" min="0" max="100" step="1" aria-label="Music volume" /></label>
+        </div>
+        <p class="muted">Esc or P resumes.</p>
+      </div>
+    </div>
+
+    <div id="helpScreen" class="overlay" hidden>
+      <div class="dialog help">
+        <h1>Controls</h1>
+        <div class="helpGroups">
+          <section>
+            <h3>Command</h3>
+            <dl>
+              <dt>Left-click or drag</dt><dd>Select</dd>
+              <dt>Double-click</dt><dd>Select all of that type in view</dd>
+              <dt>Right-click</dt><dd>Move, attack, board or repair</dd>
+              <dt>Right-click a trench</dt><dd>Send soldiers into it, two to a section</dd>
+              <dt>Left-click a trench</dt><dd>See who is in it</dd>
+              <dt>Ctrl + right-click</dt><dd>Attack anything, even friendly</dd>
+              <dt>A</dt><dd>Attack-move</dd>
+              <dt>T</dt><dd>Patrol an area</dd>
+              <dt>G</dt><dd>Defend an area</dd>
+              <dt>I</dt><dd>Dig in where the soldiers stand, facing the enemy</dd>
+              <dt>Shift + I</dt><dd>Dig in, facing where you click or drag to</dd>
+              <dt>D</dt><dd>Dig a trench along a dragged line</dd>
+              <dt>Shift + F</dt><dd>Fill in a trench along a dragged line</dd>
+              <dt>S</dt><dd>Stop</dd>
+              <dt>M</dt><dd>Lay a sea mine</dd>
+              <dt>U</dt><dd>Land troops, or bring soldiers out of their trench</dd>
+              <dt>Ctrl + 1–9</dt><dd>Make a group; the number selects it</dd>
+            </dl>
+          </section>
+          <section>
+            <h3>Support</h3>
+            <dl>
+              <dt>B</dt><dd>Structures</dd>
+              <dt>R</dt><dd>Recon scan</dd>
+              <dt>F</dt><dd>Fire support, in missions</dd>
+              <dt>O</dt><dd>Objectives, in missions</dd>
+            </dl>
+          </section>
+          <section>
+            <h3>View</h3>
+            <dl>
+              <dt>Arrows or screen edge</dt><dd>Move the camera</dd>
+              <dt>Middle-drag</dt><dd>Drag the camera</dd>
+              <dt>Wheel</dt><dd>Zoom</dd>
+              <dt>Q / E</dt><dd>Rotate</dd>
+              <dt>Z / X</dt><dd>Tilt</dd>
+              <dt>H</dt><dd>Go to your base</dd>
+              <dt>V</dt><dd>Hide or show the interface</dd>
+            </dl>
+          </section>
+          <section>
+            <h3>Game</h3>
+            <dl>
+              <dt>Esc or P</dt><dd>Menu</dd>
+              <dt>F1</dt><dd>This screen</dd>
+            </dl>
+          </section>
+        </div>
+        <button id="closeHelpButton" class="primary">Close</button>
+      </div>
+    </div>
+
+    <div id="endScreen" class="overlay" hidden>
+      <div class="dialog small">
+        <h1 id="endTitle"></h1>
+        <p id="endDetail" class="muted"></p>
+        <div class="menuButtons">
+          <button id="nextMissionButton" class="primary" hidden>Next mission</button>
+          <button id="restartButton" class="primary">Play again</button>
+          <button id="campaignMenuButton" hidden>Campaign</button>
+          <button id="endMenuButton">Main menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="loadMenu" class="overlay" hidden></div>
+
+    <div id="stoppedMatch" class="overlay" hidden></div>
+
+    <div id="saveDialog" class="overlay" hidden></div>
+
+    <div id="replayWarning" class="overlay" hidden></div>
+
+    <div id="restoring" class="overlay" hidden>
+      <div class="dialog small">
+        <h1>Restoring battle</h1>
+        <p id="restoringDetail" class="muted"></p>
+        <progress id="restoringProgress" max="1" value="0"></progress>
+      </div>
+    </div>
+
+  </body>
+</html>
